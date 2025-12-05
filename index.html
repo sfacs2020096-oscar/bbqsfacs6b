@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+/* 样式保持不变 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body{
+  margin:0;
+  padding:15px;
+  background:#fff;
+  font-family:inherit;
+  padding-bottom:70px;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+.time{font-size:14px;color:#666;padding:4px 8px;border:1px solid #ddd;border-radius:4px;display:inline-block;margin-bottom:10px}
+.auth-area{margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap: wrap;}
+.auth-btn{padding:4px 10px;border:none;border-radius:3px;cursor:pointer;font-size:12px;white-space:nowrap}
+.google-login-btn{background:#4285F4;color:#fff;display:flex;align-items:center;gap:6px;padding:4px 12px}
+.google-login-btn svg{width:16px;height:16px;fill:#fff}
+.logout-btn{background:#ff4444;color:#fff}
+.user-info{font-size:10px;color:#666;margin:0;line-height:1.2;word-wrap: break-word;}
+.user-info span{display:inline-block;margin-left:5px}
+.announcement-container{display:flex;justify-content:space-between;align-items:center;margin:10px 0 20px 0;flex-wrap: wrap;}
+.announcement{margin:0;padding:12px;border:1px solid #eee;border-radius:6px;background:#f9f9f9;flex:1;margin-right:10px;min-width: 200px;}
+.announcement-content{font-size:16px;color:#333;margin:0;word-wrap: break-word;}
+.settings-btn{width:30px;height:30px;border:none;border-radius:6px;background:#999;color:#fff;cursor:pointer;font-size:18px;line-height:30px;text-align:center;padding:0;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.settings-btn:hover{background:#666}
+.settings-btn::before{content:'';width:4px;height:4px;border-radius:50%;background:#fff;margin:1px 0}
+.settings-btn::after{content:'';width:4px;height:4px;border-radius:50%;background:#fff;margin:1px 0}
+.settings-btn span{display:block;width:4px;height:4px;border-radius:50%;background:#fff;margin:1px 0}
+.settings-menu{position:absolute;top:100%;right:0;background:#fff;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.2);width:120px;z-index:1000;display:none}
+.settings-menu-item{padding:8px 12px;font-size:14px;color:#333;cursor:pointer;border-bottom:1px solid #eee}
+.settings-menu-item:last-child{border-bottom:none}
+.settings-menu-item:hover{background:#f5f5f5}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:9999}
+.modal-content{background:#fff;padding:20px;border-radius:6px;width:90%;max-width:300px;max-height:80vh;overflow-y:auto}
+.modal-title{margin:0 0 15px 0;font-size:16px;color:#333}
+.modal-input{width:calc(100% - 22px);padding:8px;border:1px solid #ddd;border-radius:4px;margin-bottom:15px;font-size:14px}
+.modal-btn-group{display:flex;gap:10px;justify-content:flex-end;flex-wrap: wrap;}
+.modal-btn{padding:6px 12px;border:none;border-radius:3px;cursor:pointer;font-size:14px}
+.modal-confirm{background:#4CAF50;color:#fff}
+.modal-cancel{background:#ccc;color:#333}
+.modal-danger{background:#ff4444;color:#fff}
+.user-list-item{padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-wrap: wrap;}
+.user-list-name{font-size:14px;color:#333}
+.user-list-actions{display:flex;gap:6px;margin-top:5px;}
+.user-list-btn{padding:2px 6px;border:none;border-radius:2px;cursor:pointer;font-size:11px;opacity:0.5;pointer-events:none}
+.user-list-btn.active{opacity:1;pointer-events:auto}
+.view-btn{background:#2196F3;color:#fff}
+.delete-btn{background:#ff4444;color:#fff}
+.post-area{position:fixed;bottom:15px;right:15px;display:flex;align-items:center;gap:6px;z-index:999;padding:8px;border:1px solid #ddd;border-radius:4px;background:#fff;width: calc(100% - 30px);max-width: 350px;}
+#messageInput{width:100%;padding:4px 8px;border:1px solid #eee;border-radius:4px;font-size:12px;outline:none}
+#postBtn{padding:4px 10px;border:none;background:#333;color:#fff;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;opacity:0.5;pointer-events:none}
+#postBtn.active{opacity:1;pointer-events:auto}
+#postBtn:hover{background:#555}
+.message-list{margin-top:10px;padding-bottom: 80px;}
+.message-item{padding:15px;border-bottom:1px solid #eee;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap: wrap;}
+.message-content{font-size:18px;margin:0 0 5px 0;word-wrap: break-word;}
+.message-meta{display:flex;align-items:center;gap:8px;flex-wrap: wrap;}
+.message-username{font-size:12px;color:#666;font-weight:bold}
+.message-time{font-size:12px;color:#999;margin:0}
+.withdraw-btn{padding:2px 6px;border:none;background:#ff9900;color:#fff;border-radius:3px;cursor:pointer;font-size:11px;white-space:nowrap;margin-left:10px}
+.admin-delete-btn{padding:2px 6px;border:none;background:#ff4444;color:#fff;border-radius:3px;cursor:pointer;font-size:11px;white-space:nowrap;margin-left:6px}
+.withdraw-btn:hover{background:#ff7700}
+.admin-delete-btn:hover{background:#ff6666}
+.no-message{text-align:center;color:#999;padding:30px;font-size:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:8px 16px;background:rgba(0,0,0,0.7);color:#fff;border-radius:4px;font-size:14px;display:none;z-index: 10000;}
+.user-detail-item{margin-bottom:10px;font-size:14px}
+.user-detail-label{color:#666;margin-right:6px}
+.user-detail-value{color:#333;font-weight:bold}
+.settings-container{position:relative}
+.confirm-delete-single{text-align:center;margin:10px 0 15px 0;font-size:14px;color:#333}
+</style>
+<title>燒烤群公告（Google登錄+雲端同步版）</title>
+<!-- 新增Firebase Auth依赖（Google登錄核心） -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+<!-- 页面结构修改：替换原登录/注册为Google登录按钮 -->
+<div class="time" id="currentTime"></div>
+<div class="auth-area" id="authArea">
+  <!-- Google登录按钮 -->
+  <button class="auth-btn google-login-btn" id="googleLoginBtn">
+    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9v3a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path><path d="M2 10c0 6.125 7 10 7 10s7-3.875 7-10c0-3.5-2.65-5-6-5"></path></svg>
+    用Google帳號登錄
+  </button>
+  <div id="userInfoWrap" style="display:none">
+    <p class="user-info">
+      當前登錄：<span id="usernameDisplay"></span>
+      | 賬號：<span id="accountDisplay"></span>
+    </p>
+    <button class="auth-btn logout-btn" id="logoutBtn">退出登錄</button>
+  </div>
+</div>
+<div class="announcement-container">
+  <div class="announcement">
+    <p class="announcement-content" id="announcementContent">暂无公告，管理员可点击编辑添加</p>
+  </div>
+  <div class="settings-container">
+    <button class="settings-btn" id="settingsBtn"><span></span></button>
+    <div class="settings-menu" id="settingsMenu">
+      <div class="settings-menu-item" id="editAnnouncementItem">編輯公告</div>
+      <div class="settings-menu-item" id="userManagementItem">用戶管理</div>
+    </div>
+  </div>
+</div>
+<div class="message-list" id="messageList"></div>
+<div class="post-area">
+  <input type="text" id="messageInput" placeholder="請先登錄後發送消息...">
+  <button id="postBtn">發送</button>
+</div>
+
+<!-- 移除原注册/密码登录弹窗，保留其他必要弹窗 -->
+<div class="modal" id="adminPasswordModal">
+  <div class="modal-content">
+    <h3 class="modal-title">請輸入管理員密碼</h3>
+    <input type="password" class="modal-input" id="adminPasswordInput" placeholder="輸入密碼">
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="adminPasswordCancel">取消</button>
+      <button class="modal-btn modal-confirm" id="adminPasswordConfirm">確認</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="userListModal">
+  <div class="modal-content">
+    <h3 class="modal-title">用戶列表</h3>
+    <div id="userListContainer"></div>
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="userListCancel">關閉</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="userDetailModal">
+  <div class="modal-content">
+    <h3 class="modal-title">用戶詳情</h3>
+    <div id="userDetailContent">
+      <div class="user-detail-item"><span class="user-detail-label">用戶名：</span><span class="user-detail-value" id="detailUsername"></span></div>
+      <div class="user-detail-item"><span class="user-detail-label">Google ID：</span><span class="user-detail-value" id="detailAccount"></span></div>
+    </div>
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="userDetailCancel">關閉</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="deleteConfirmModal">
+  <div class="modal-content">
+    <h3 class="modal-title">確認刪除</h3>
+    <p style="margin:0 0 15px 0;font-size:14px">確定要刪除用戶「<span id="deleteUsername"></span>」嗎？刪除後不可恢復！</p>
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="deleteCancel">取消</button>
+      <button class="modal-btn modal-danger" id="deleteConfirm">確定刪除</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="deleteSingleMsgModal">
+  <div class="modal-content">
+    <h3 class="modal-title">確認刪除</h3>
+    <p class="confirm-delete-single">確定要刪除此條聊天記錄嗎？刪除後不可恢復！</p>
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="deleteSingleMsgCancel">取消</button>
+      <button class="modal-btn modal-danger" id="deleteSingleMsgConfirm">確定刪除</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="announcementModal">
+  <div class="modal-content">
+    <h3 class="modal-title">編輯公告</h3>
+    <textarea class="modal-input" id="announcementTextarea" rows="4" placeholder="輸入公告內容（建議簡潔）"></textarea>
+    <div class="modal-btn-group">
+      <button class="modal-btn modal-cancel" id="announcementCancel">取消</button>
+      <button class="modal-btn modal-confirm" id="announcementConfirm">保存</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Firebase配置（已替換為你的配置）
+const firebaseConfig = {
+  apiKey: "AIzaSyA70cLrw2BCkQYZ7BQRv0-1Y3iZL0ymcHk",
+  authDomain: "oscar-html.firebaseapp.com",
+  projectId: "oscar-html",
+  storageBucket: "oscar-html.firebasestorage.app",
+  messagingSenderId: "977171804368",
+  appId: "1:977171804368:web:997af17c4325ca31e4eed5"
+};
+
+// 初始化Firebase（包含Auth模塊）
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+const auth = firebase.auth(); // 初始化Auth
+const STORAGE_KEYS = {
+  CURRENT_USER: 'bbqCurrentUser'
+};
+const ADMIN_PASSWORD = '114514'; // 可自定義管理員密碼
+const ADMIN_GOOGLE_IDS = ['YOUR_ADMIN_GOOGLE_ID']; // 設定管理員Google ID（可多個）
+
+// DOM元素（更新為Google登錄相關）
+const dom = {
+  currentTime: document.getElementById('currentTime'),
+  authArea: document.getElementById('authArea'),
+  googleLoginBtn: document.getElementById('googleLoginBtn'),
+  userInfoWrap: document.getElementById('userInfoWrap'),
+  usernameDisplay: document.getElementById('usernameDisplay'),
+  accountDisplay: document.getElementById('accountDisplay'),
+  logoutBtn: document.getElementById('logoutBtn'),
+  announcementContent: document.getElementById('announcementContent'),
+  announcementModal: document.getElementById('announcementModal'),
+  announcementTextarea: document.getElementById('announcementTextarea'),
+  announcementCancel: document.getElementById('announcementCancel'),
+  announcementConfirm: document.getElementById('announcementConfirm'),
+  settingsBtn: document.getElementById('settingsBtn'),
+  settingsMenu: document.getElementById('settingsMenu'),
+  editAnnouncementItem: document.getElementById('editAnnouncementItem'),
+  userManagementItem: document.getElementById('userManagementItem'),
+  adminPasswordModal: document.getElementById('adminPasswordModal'),
+  adminPasswordInput: document.getElementById('adminPasswordInput'),
+  adminPasswordCancel: document.getElementById('adminPasswordCancel'),
+  adminPasswordConfirm: document.getElementById('adminPasswordConfirm'),
+  userListModal: document.getElementById('userListModal'),
+  userListContainer: document.getElementById('userListContainer'),
+  userListCancel: document.getElementById('userListCancel'),
+  userDetailModal: document.getElementById('userDetailModal'),
+  detailUsername: document.getElementById('detailUsername'),
+  detailAccount: document.getElementById('detailAccount'),
+  userDetailCancel: document.getElementById('userDetailCancel'),
+  deleteConfirmModal: document.getElementById('deleteConfirmModal'),
+  deleteUsername: document.getElementById('deleteUsername'),
+  deleteCancel: document.getElementById('deleteCancel'),
+  deleteConfirm: document.getElementById('deleteConfirm'),
+  deleteSingleMsgModal: document.getElementById('deleteSingleMsgModal'),
+  deleteSingleMsgCancel: document.getElementById('deleteSingleMsgCancel'),
+  deleteSingleMsgConfirm: document.getElementById('deleteSingleMsgConfirm'),
+  messageList: document.getElementById('messageList'),
+  messageInput: document.getElementById('messageInput'),
+  postBtn: document.getElementById('postBtn'),
+  toast: document.getElementById('toast')
+};
+
+// 全局状态
+let currentUser = null;
+let isAdminAuthenticated = false;
+let targetUser = null;
+let currentSettingsAction = '';
+let targetMsgId = '';
+
+// 工具函数
+function showToast(text, duration = 2000) {
+  dom.toast.textContent = text;
+  dom.toast.style.display = 'block';
+  setTimeout(() => dom.toast.style.display = 'none', duration);
+}
+
+// ------------ 核心：Google登錄相關（云端同步用户数据） ------------
+// 监听Google登录状态变化
+auth.onAuthStateChanged(async (firebaseUser) => {
+  if (firebaseUser) {
+    // 登录成功：获取/创建云端用户数据
+    const userData = {
+      userId: firebaseUser.uid, // 使用Google UID作为唯一标识
+      username: firebaseUser.displayName || 'Google用戶',
+      account: firebaseUser.uid,
+      email: firebaseUser.email,
+      photoURL: firebaseUser.photoURL
+    };
+    // 检查用户是否已存在，不存在则创建
+    const userSnapshot = await db.ref(`users/${userData.userId}`).once('value');
+    if (!userSnapshot.val()) {
+      await db.ref(`users/${userData.userId}`).set(userData);
+    }
+    // 更新本地状态和UI
+    currentUser = userData;
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+    // 自动验证管理员（如果是预设管理员Google ID）
+    if (ADMIN_GOOGLE_IDS.includes(userData.userId)) {
+      isAdminAuthenticated = true;
+    }
+    updateAuthUI();
+    await loadMessages();
+    showToast(`登錄成功，歡迎 ${currentUser.username}`);
+  } else {
+    // 未登录/退出登录
+    currentUser = null;
+    isAdminAuthenticated = false;
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    updateAuthUI();
+    await loadMessages();
+  }
+});
+
+// 触发Google登录
+async function handleGoogleLogin() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider); // 弹出Google登录窗口
+  } catch (error) {
+    console.error('Google登錄失敗：', error);
+    showToast('登錄失敗，請檢查網絡或授權設置');
+  }
+}
+
+// 退出登录
+function handleLogout() {
+  auth.signOut().then(() => {
+    showToast('已退出登錄');
+  }).catch(error => {
+    console.error('退出登錄失敗：', error);
+    showToast('退出登錄失敗，請重試');
+  });
+}
+
+// ------------ 云端数据操作（保持原功能，适配Google用户ID） ------------
+// 用户相关
+async function getUsersFromCloud() {
+  try {
+    const snapshot = await db.ref('users').once('value');
+    return snapshot.val() ? Object.values(snapshot.val()) : [];
+  } catch (e) {
+    showToast('加載用戶失敗，請檢查網絡');
+    return [];
+  }
+}
+
+async function deleteUserFromCloud(userId) {
+  try {
+    await db.ref(`users/${userId}`).remove();
+    // 同时删除该用户的所有消息
+    const messagesSnapshot = await db.ref('messages').orderByChild('userId').equalTo(userId).once('value');
+    if (messagesSnapshot.val()) {
+      Object.keys(messagesSnapshot.val()).forEach(msgId => {
+        db.ref(`messages/${msgId}`).remove();
+      });
+    }
+    return true;
+  } catch (e) {
+    showToast('刪除用戶失敗，請檢查網絡');
+    return false;
+  }
+}
+
+// 消息相关
+async function getMessagesFromCloud() {
+  try {
+    const snapshot = await db.ref('messages').once('value');
+    const messages = snapshot.val() ? Object.values(snapshot.val()) : [];
+    return messages.sort((a, b) => a.timestamp - b.timestamp);
+  } catch (e) {
+    showToast('加載消息失敗，請檢查網絡');
+    return [];
+  }
+}
+
+async function saveMessageToCloud(message) {
+  try {
+    const msgRef = db.ref('messages').push();
+    await msgRef.set({ ...message, id: msgRef.key });
+    return true;
+  } catch (e) {
+    showToast('發送消息失敗，請檢查網絡');
+    return false;
+  }
+}
+
+async function deleteMessageFromCloud(msgId) {
+  try {
+    await db.ref(`messages/${msgId}`).remove();
+    return true;
+  } catch (e) {
+    showToast('刪除消息失敗，請檢查網絡');
+    return false;
+  }
+}
+
+// 公告相关
+async function getAnnouncementFromCloud() {
+  try {
+    const snapshot = await db.ref('announcement').once('value');
+    return snapshot.val() || '暂无公告，管理员可点击编辑添加';
+  } catch (e) {
+    showToast('加載公告失敗，請檢查網絡');
+    return '暂无公告，管理员可点击编辑添加';
+  }
+}
+
+async function saveAnnouncementToCloud(content) {
+  try {
+    await db.ref('announcement').set(content);
+    return true;
+  } catch (e) {
+    showToast('保存公告失敗，請檢查網絡');
+    return false;
+  }
+}
+
+// ------------ UI更新与功能逻辑（适配Google登录） ------------
+function updateAuthUI() {
+  if (currentUser) {
+    dom.usernameDisplay.textContent = currentUser.username || '未知用戶';
+    dom.accountDisplay.textContent = currentUser.account || '';
+    dom.userInfoWrap.style.display = 'flex';
+    dom.userInfoWrap.style.alignItems = 'center';
+    dom.userInfoWrap.style.gap = '8px';
+    dom.googleLoginBtn.style.display = 'none';
+    dom.postBtn.classList.add('active');
+    dom.messageInput.placeholder = '輸入消息...';
+  } else {
+    dom.userInfoWrap.style.display = 'none';
+    dom.googleLoginBtn.style.display = 'inline-flex';
+    dom.postBtn.classList.remove('active');
+    dom.messageInput.placeholder = '請先登錄後發送消息...';
+  }
+}
+
+async function loadMessages() {
+  const messages = await getMessagesFromCloud();
+  if (messages.length === 0) {
+    dom.messageList.innerHTML = '<p class="no-message">暫無消息，快發表你的看法吧～</p>';
+    return;
+  }
+
+  dom.messageList.innerHTML = '';
+  messages.forEach(msg => renderMessage(msg));
+}
+
+function renderMessage(msg) {
+  const div = document.createElement('div');
+  div.className = 'message-item';
+  div.dataset.id = msg.id;
+
+  const contentDiv = document.createElement('div');
+  contentDiv.innerHTML = `
+    <p class="message-content">${msg.content || ''}</p>
+    <div class="message-meta">
+      <span class="message-username">${msg.username || '未知用戶'}</span>
+      <span class="message-time">${msg.time || ''}</span>
+    </div>
+  `;
+
+  const btnContainer = document.createElement('div');
+  btnContainer.style.display = 'flex';
+  btnContainer.style.alignItems = 'center';
+
+  // 普通用户撤回自己的消息
+  if (currentUser && msg.userId === currentUser.userId) {
+    const withdrawBtn = document.createElement('button');
+    withdrawBtn.className = 'withdraw-btn';
+    withdrawBtn.textContent = '撤回';
+    withdrawBtn.addEventListener('click', () => deleteMessage(msg.id));
+    btnContainer.appendChild(withdrawBtn);
+  }
+
+  // 管理员删除任意消息
+  if (isAdminAuthenticated) {
+    const adminDeleteBtn = document.createElement('button');
+    adminDeleteBtn.className = 'admin-delete-btn';
+    adminDeleteBtn.textContent = '刪除';
+    adminDeleteBtn.addEventListener('click', () => showDeleteSingleMsgConfirm(msg.id));
+    btnContainer.appendChild(adminDeleteBtn);
+  }
+
+  div.appendChild(contentDiv);
+  div.appendChild(btnContainer);
+  dom.messageList.appendChild(div);
+}
+
+async function postMessage() {
+  if (!currentUser) {
+    showToast('請先登錄');
+    return;
+  }
+
+  const content = dom.messageInput.value.trim();
+  if (!content) {
+    showToast('請輸入消息內容');
+    return;
+  }
+
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}年${String(now.getMonth()+1).padStart(2,'0')}月${String(now.getDate()).padStart(2,'0')}日 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const message = {
+    userId: currentUser.userId,
+    username: currentUser.username,
+    content: content,
+    time: timeStr,
+    timestamp: now.getTime()
+  };
+
+  const saveSuccess = await saveMessageToCloud(message);
+  if (saveSuccess) {
+    dom.messageInput.value = '';
+    await loadMessages();
+  }
+}
+
+async function deleteMessage(messageId) {
+  const deleteSuccess = await deleteMessageFromCloud(messageId);
+  if (deleteSuccess) {
+    await loadMessages();
+    showToast('消息已撤回');
+  }
+}
+
+async function deleteSingleMessage() {
+  if (!targetMsgId) return;
+  const deleteSuccess = await deleteMessageFromCloud(targetMsgId);
+  if (deleteSuccess) {
+    dom.deleteSingleMsgModal.style.display = 'none';
+    await loadMessages();
+    showToast('消息已刪除');
+    targetMsgId = '';
+  }
+}
+
+function showDeleteSingleMsgConfirm(msgId) {
+  targetMsgId = msgId;
+  dom.deleteSingleMsgModal.style.display = 'flex';
+}
+
+async function loadAnnouncement() {
+  const content = await getAnnouncementFromCloud();
+  dom.announcementContent.textContent = content;
+  dom.announcementTextarea.value = content;
+}
+
+async function saveAnnouncement() {
+  const content = dom.announcementTextarea.value.trim();
+  if (!content) {
+    showToast('公告內容不可為空');
+    return;
+  }
+  const saveSuccess = await saveAnnouncementToCloud(content);
+  if (saveSuccess) {
+    dom.announcementContent.textContent = content;
+    dom.announcementModal.style.display = 'none';
+    showToast('公告編輯成功');
+  }
+}
+
+async function showUserList() {
+  const users = await getUsersFromCloud();
+  if (users.length === 0) {
+    dom.userListContainer.innerHTML = '<p style="text-align:center;color:#999;font-size:14px">暫無註冊用戶</p>';
+    dom.userListModal.style.display = 'flex';
+    return;
+  }
+
+  dom.userListContainer.innerHTML = '';
+  users.forEach(user => {
+    const item = document.createElement('div');
+    item.className = 'user-list-item';
+    item.innerHTML = `
+      <span class="user-list-name">${user.username}</span>
+      <div class="user-list-actions">
+        <button class="user-list-btn view-btn active" data-user-id="${user.userId}">查看</button>
+        <button class="user-list-btn delete-btn active" data-user-id="${user.userId}" ${user.userId === currentUser?.userId ? 'disabled style="opacity:0.3"' : ''}>刪除</button>
+      </div>
+    `;
+    dom.userListContainer.appendChild(item);
+  });
+
+  // 查看用户
+  dom.userListContainer.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const userId = e.currentTarget.dataset.userId;
+      const users = await getUsersFromCloud();
+      targetUser = users.find(u => u.userId === userId);
+      if (targetUser) {
+        dom.detailUsername.textContent = targetUser.username;
+        dom.detailAccount.textContent = targetUser.account;
+        dom.userDetailModal.style.display = 'flex';
+      }
+    });
+  });
+
+  // 删除用户
+  dom.userListContainer.querySelectorAll('.delete-btn:not([disabled])').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const userId = e.currentTarget.dataset.userId;
+      const users = await getUsersFromCloud();
+      targetUser = users.find(u => u.userId === userId);
+      if (targetUser) {
+        dom.deleteUsername.textContent = targetUser.username;
+        dom.deleteConfirmModal.style.display = 'flex';
+      }
+    });
+  });
+
+  dom.userListModal.style.display = 'flex';
+}
+
+async function deleteUser() {
+  if (!targetUser) return;
+  const deleteSuccess = await deleteUserFromCloud(targetUser.userId);
+  if (deleteSuccess) {
+    dom.deleteConfirmModal.style.display = 'none';
+    await showUserList();
+    showToast(`用戶「${targetUser.username}」已刪除`);
+    targetUser = null;
+  }
+}
+
+// 管理员密码验证（非管理员Google ID需验证密码）
+function verifyAdminPassword() {
+  const password = dom.adminPasswordInput.value.trim();
+  if (password !== ADMIN_PASSWORD) {
+    showToast('密碼錯誤，無權操作');
+    return false;
+  }
+  dom.adminPasswordModal.style.display = 'none';
+  dom.adminPasswordInput.value = '';
+  isAdminAuthenticated = true;
+
+  (async () => {
+    if (currentSettingsAction === 'editAnnouncement') {
+      await loadAnnouncement();
+      dom.announcementModal.style.display = 'flex';
+    } else if (currentSettingsAction === 'userManagement') {
+      await showUserList();
+    }
+  })();
+  return true;
+}
+
+// 时间显示
+function updateTime() {
+  const d = new Date();
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hour = String(d.getHours()).padStart(2, '0');
+  const minute = String(d.getMinutes()).padStart(2, '0');
+  const second = String(d.getSeconds()).padStart(2, '0');
+  const weekDay = weekDays[d.getDay()];
+  dom.currentTime.textContent = `${year}年${month}月${day}日 週${weekDay} ${hour}:${minute}:${second}`;
+}
+
+// 事件绑定（更新为Google登录）
+function bindEvents() {
+  // Google登录
+  dom.googleLoginBtn.addEventListener('click', handleGoogleLogin);
+  // 退出登录
+  dom.logoutBtn.addEventListener('click', handleLogout);
+
+  // 设定按钮
+  dom.settingsBtn.addEventListener('click', toggleSettingsMenu);
+  dom.editAnnouncementItem.addEventListener('click', () => handleSettingsItemClick('editAnnouncement'));
+  dom.userManagementItem.addEventListener('click', () => handleSettingsItemClick('userManagement'));
+
+  // 管理员密码
+  dom.adminPasswordConfirm.addEventListener('click', verifyAdminPassword);
+  dom.adminPasswordCancel.addEventListener('click', () => {
+    dom.adminPasswordModal.style.display = 'none';
+    dom.adminPasswordInput.value = '';
+  });
+  dom.adminPasswordInput.addEventListener('keypress', e => e.key === 'Enter' && verifyAdminPassword());
+
+  // 公告
+  dom.announcementCancel.addEventListener('click', () => dom.announcementModal.style.display = 'none');
+  dom.announcementConfirm.addEventListener('click', saveAnnouncement);
+
+  // 用户管理
+  dom.userListCancel.addEventListener('click', () => dom.userListModal.style.display = 'none');
+  dom.userDetailCancel.addEventListener('click', () => {
+    dom.userDetailModal.style.display = 'none';
+    targetUser = null;
+  });
+  dom.deleteCancel.addEventListener('click', () => {
+    dom.deleteConfirmModal.style.display = 'none';
+    targetUser = null;
+  });
+  dom.deleteConfirm.addEventListener('click', deleteUser);
+
+  // 删除消息
+  dom.deleteSingleMsgCancel.addEventListener('click', () => {
+    dom.deleteSingleMsgModal.style.display = 'none';
+    targetMsgId = '';
+  });
+  dom.deleteSingleMsgConfirm.addEventListener('click', deleteSingleMessage);
+
+  // 发送消息
+  dom.postBtn.addEventListener('click', postMessage);
+  dom.messageInput.addEventListener('keypress', e => e.key === 'Enter' && postMessage());
+
+  // 空白处关闭菜单
+  document.addEventListener('click', (e) => {
+    if (!dom.settingsBtn.contains(e.target) && !dom.settingsMenu.contains(e.target)) {
+      dom.settingsMenu.style.display = 'none';
+    }
+  });
+
+  // 实时监听云端数据变化
+  db.ref('messages').on('value', async () => {
+    await loadMessages();
+  });
+  db.ref('announcement').on('value', async (snapshot) => {
+    const content = snapshot.val() || '暂无公告，管理员可点击编辑添加';
+    dom.announcementContent.textContent = content;
+    dom.announcementTextarea.value = content;
+  });
+}
+
+function toggleSettingsMenu() {
+  dom.settingsMenu.style.display = dom.settingsMenu.style.display === 'block' ? 'none' : 'block';
+}
+
+function handleSettingsItemClick(action) {
+  currentSettingsAction = action;
+  toggleSettingsMenu();
+
+  if (!currentUser) {
+    showToast('請先登錄後操作');
+    return;
+  }
+
+  // 管理员自动跳过密码验证
+  if (!isAdminAuthenticated) {
+    dom.adminPasswordModal.style.display = 'flex';
+    dom.adminPasswordInput.focus();
+  } else {
+    (async () => {
+      if (action === 'editAnnouncement') {
+        await loadAnnouncement();
+        dom.announcementModal.style.display = 'flex';
+      } else if (action === 'userManagement') {
+        await showUserList();
+      }
+    })();
+  }
+}
+
+// 初始化
+async function init() {
+  bindEvents();
+  updateTime();
+  setInterval(updateTime, 1000);
+  await loadAnnouncement();
+  // 从本地存储恢复用户状态（如果已登录）
+  const currentUserStr = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+  if (currentUserStr) {
+    currentUser = JSON.parse(currentUserStr);
+    // 验证是否为管理员
+    if (ADMIN_GOOGLE_IDS.includes(currentUser.userId)) {
+      isAdminAuthenticated = true;
+    }
+    updateAuthUI();
+    await loadMessages();
+  }
+}
+
+// DOM加载完成后执行
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init().catch(e => {
+    showToast('初始化失敗，請檢查Firebase配置和網絡');
+    console.error('初始化失敗：', e);
+  });
+}
+</script>
+</body>
+</html>
